@@ -1,23 +1,22 @@
+package com.socialmedia.model;
 import java.text.*;
 import java.util.*;
 
 public class Post {
-    private int id;
-    private String content;
-    private User author;
-    private long timestamp;
+    private final int id;
+    private final String content;
+    private final User author;
+    private final long timestamp;
     private int likes;
-    private Comment[] comments;
-    private int commentCount;
+    private final ArrayList<Comment> comments;
 
-    public Post(int id, String content, User author) {
+    public Post(int id, String content, User author, long timestamp) {
         this.id = id;
         this.content = content;
         this.author = author;
-        this.timestamp = System.currentTimeMillis();
+        this.timestamp = timestamp;
         this.likes = 0;
-        comments = new Comment[100];
-        commentCount = 0;
+        this.comments = new ArrayList<>();
     }
 
     public int getId() {
@@ -49,27 +48,25 @@ public class Post {
         if(user==null || content==null || content.trim().isEmpty()){
             return false;
         }
-        if(commentCount>=comments.length){
-            return false;
-        }
-        comments[commentCount++] = new Comment(user, content);
+        comments.add(new Comment(user, content));
         if(author!=user){
-            author.notify(user.getUsername()+" commented on your post:"+content+" at "+comments[commentCount-1].getFormattedTime());
+            author.notify(user.getUsername()+" commented on your post:"+content+" at "+comments.get(comments.size()-1).getFormattedTime());
         }
         return true;
     }
      public void viewComments(){
+        int commentCount = comments.size();
         if(commentCount==0){
             System.out.println("No comments yet.");
             return;
         }
         for (int i = 0; i < commentCount; i++) {
             System.out.println((i + 1) + ". "
-                + comments[i].getAuthor().getUsername()
+                + comments.get(i).getAuthor().getUsername()
                 + ": "
-                + comments[i].getContent()
+                + comments.get(i).getContent()
                 + " | "
-                + comments[i].getFormattedTime());
+                + comments.get(i).getFormattedTime());
         }
     }
 }
